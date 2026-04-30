@@ -1,6 +1,22 @@
 # Resume Roaster - Backend API
 
-Express.js + TypeScript backend for Resume Roaster.
+Express.js + TypeScript backend with Google Gemini AI integration.
+
+## 🏗️ Architecture
+
+```
+backend/
+├── src/
+│   ├── index.ts                  # Express server setup
+│   ├── routes/
+│   │   └── roast.ts             # API endpoint handler
+│   └── services/
+│       ├── pdfProcessor.ts      # PDF validation & processing
+│       ├── resumeAnalyzer.ts    # Resume analysis orchestration
+│       └── gemini.ts            # Gemini AI integration
+├── .env                         # Configuration
+└── package.json                 # Dependencies
+```
 
 ## 🚀 Quick Start
 
@@ -9,22 +25,23 @@ Express.js + TypeScript backend for Resume Roaster.
 npm install
 ```
 
-### 2. Environment Setup
+### 2. Get Gemini API Key
 
-Create `.env` file:
+1. Go to https://aistudio.google.com/app/apikey
+2. Click "Create API Key"
+3. Copy the key
+
+### 3. Configure Environment
+
+Edit `.env`:
 ```bash
-cp .env.example .env
-```
-
-Add your Anthropic API key:
-```
 PORT=3001
-ANTHROPIC_API_KEY=sk-ant-api03-your-key-here
+GEMINI_API_KEY=your_gemini_api_key_here
 FRONTEND_URL=http://localhost:3000
 NODE_ENV=development
 ```
 
-### 3. Run Development Server
+### 4. Start Server
 ```bash
 npm run dev
 ```
@@ -34,7 +51,7 @@ Server runs on `http://localhost:3001`
 ## 📡 API Endpoints
 
 ### POST `/api/roast`
-Upload and analyze a resume.
+Analyze a resume and get feedback.
 
 **Request:**
 - Method: `POST`
@@ -49,11 +66,18 @@ Upload and analyze a resume.
   "severity": "Needs work",
   "roast": "This resume reads like...",
   "fixes": [
-    "Fix 1...",
-    "Fix 2...",
-    "Fix 3..."
+    "Fix 1 with specific example",
+    "Fix 2 with specific example",
+    "Fix 3 with specific example"
   ],
   "reviewTime": 34
+}
+```
+
+**Error Response:**
+```json
+{
+  "error": "Only PDF files are accepted"
 }
 ```
 
@@ -68,44 +92,92 @@ Health check endpoint.
 }
 ```
 
-## 🏗️ Project Structure
+## 🔧 Service Layer
 
-```
-backend/
-├── src/
-│   ├── index.ts              # Express app setup
-│   ├── routes/
-│   │   └── roast.ts          # Roast endpoint
-│   └── services/
-│       └── anthropic.ts      # Claude AI integration
-├── .env.example
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+### PDFProcessor
+Handles file validation and processing:
+- Validates file type (PDF only)
+- Validates file size (max 10MB)
+- Converts to base64
 
-## 🔧 Scripts
+### ResumeAnalyzer
+Orchestrates the analysis:
+- Calls Gemini API
+- Validates results
+- Handles errors
 
-- `npm run dev` - Start development server with hot reload
-- `npm run build` - Build for production
-- `npm start` - Run production build
-- `npm run lint` - Lint code
+### Gemini Service
+Integrates with Google Gemini AI:
+- Sends PDF + prompt to Gemini
+- Parses JSON response
+- Calculates review time
 
-## 🛡️ Security Features
+## 🛡️ Security
 
-- Helmet.js for security headers
-- CORS configured for frontend origin
-- File size limits (10MB)
 - File type validation (PDF only)
-- Error handling middleware
+- File size limits (10MB)
+- CORS restricted to frontend
+- Helmet security headers
+- Error message sanitization
+
+## 🔑 Environment Variables
+
+- `PORT` - Server port (default: 3001)
+- `GEMINI_API_KEY` - Google Gemini API key (required)
+- `FRONTEND_URL` - CORS origin (default: http://localhost:3000)
+- `NODE_ENV` - Environment (development/production)
 
 ## 📦 Dependencies
 
 - **express** - Web framework
-- **@anthropic-ai/sdk** - Claude AI integration
+- **@google/generative-ai** - Gemini AI SDK
 - **express-fileupload** - File upload handling
 - **cors** - CORS middleware
 - **helmet** - Security headers
-- **morgan** - HTTP request logger
+- **morgan** - HTTP logger
 - **dotenv** - Environment variables
 - **tsx** - TypeScript execution
+
+## 🐛 Troubleshooting
+
+**"Failed to analyze resume"**
+- Check Gemini API key is correct
+- Verify you have API quota
+- Check backend logs for details
+
+**"Only PDF files are accepted"**
+- Ensure file is actually a PDF
+- Check file extension
+
+**"File size must be under 10MB"**
+- Compress the PDF
+- Remove images if possible
+
+## 🚢 Deployment
+
+### Railway
+```bash
+railway up
+```
+
+### Render
+```bash
+render deploy
+```
+
+### Environment Variables (Production)
+```
+GEMINI_API_KEY=your_production_key
+FRONTEND_URL=https://your-frontend.vercel.app
+NODE_ENV=production
+```
+
+## 💰 Cost
+
+- Gemini API: Free tier available
+- ~$0.001-0.01 per resume analysis
+- Much cheaper than Claude/GPT-4
+
+## 📄 License
+
+MIT
